@@ -1,0 +1,17 @@
+import React from "react";
+
+//types
+
+import { CardProps } from "./types";
+
+export const Card: React.FC<CardProps> = ({ title, description }) => {
+  return (
+    <>
+      <h2>{title}</h2>
+      {description && <p>{description}</p>}
+      {description ? <p>{description}</p> : null}
+    </>
+  );
+};
+
+export default Card;
