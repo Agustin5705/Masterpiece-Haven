@@ -1,3 +1,5 @@
+/* asdasd
+
 export interface IProduct {
   id: number;
   name: string;
@@ -42,3 +44,6 @@ interface IUser {
   role: eRole;
   orders: IOrder[];
 }
+
+
+asdasd */
