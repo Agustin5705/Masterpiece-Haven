@@ -1,6 +1,5 @@
-// app/page.tsx
-import Card from "./components/Card";
-import { prototypeProducts } from "./helpers/prototypeproducts";
+import Card from "../components/Card";
+import { prototypeProducts } from "../helpers/prototypeproducts";
 
 export default function Home() {
   return (

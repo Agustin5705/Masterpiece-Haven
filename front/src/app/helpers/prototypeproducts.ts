@@ -3,8 +3,9 @@ import { IProduct } from "../interfaces/product";
 export const prototypeProducts: IProduct[] = [
   {
     id: 1,
-    name: "iPhone 11",
-    description: "Smartphone Apple",
+    name: "Death Dealer",
+    description:
+      "Painting by Frank Frazetta. The power of this fearsome warrior strikes with his fearful presence to all those who dare oppose him.",
     price: 699,
     stock: 10,
     image:
@@ -13,8 +14,9 @@ export const prototypeProducts: IProduct[] = [
   },
   {
     id: 2,
-    name: "Galaxy S22",
-    description: "Smartphone Samsung",
+    name: "The Last Valkerye",
+    description:
+      "Painting by Luis Royo. This lonesome warrior of Odin dares mountains and monsters alike, with her fiery red hair flowing in the freezing winds.",
     price: 799,
     stock: 8,
     image:
