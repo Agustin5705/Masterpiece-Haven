@@ -1,4 +1,5 @@
 @import "./reset.css";
+@import url("https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -7,6 +8,12 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --grass: "#4caf50";
+  --sky: "#87ceeb";
+  --oak: "#8b5a2b";
+  --night: "#0b1d3a";
+  --snow: "#f5f5f5";
+  --deepBlack: "#030001";
 }
 
 @media (prefers-color-scheme: dark) {
