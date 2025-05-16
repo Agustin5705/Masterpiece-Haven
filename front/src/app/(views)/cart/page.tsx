@@ -1,9 +1,33 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { prototypeProducts } from "../../helpers/prototypeproducts";
 import CartItem from "../../components/CartItem";
 import Link from "next/link";
 
 export default function Cart() {
-  const orders = prototypeProducts.length > 0;
+  const router = useRouter();
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      router.push("/login");
+      return; // 🔹 Detener ejecución inmediatamente si no hay token
+    }
+    setIsCheckingAuth(false); // 🔹 Solo permitir el renderizado si hay autenticación válida
+  }, [router]);
+
+  if (isCheckingAuth) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-gradient-to-b from-oak/70 to-oak">
+        <p className="text-snow font-medieval text-2xl text-center">
+          Your cart is loading, please wait...
+        </p>
+      </div>
+    );
+  }
 
   return (
     <main className="p-8">
@@ -11,7 +35,7 @@ export default function Cart() {
         Your Current Orders
       </h1>
 
-      {orders ? (
+      {prototypeProducts.length > 0 ? (
         <ul className="space-y-4">
           {prototypeProducts.map((product) => (
             <CartItem key={product.id} {...product} />

@@ -3,27 +3,26 @@
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { useState, useEffect } from "react";
 import { IProduct } from "../interfaces/product";
 
-const isAuth = false;
-
-export default function Card({
-  id,
-  name,
-  description,
-  price,
-  stock,
-  image,
-}: IProduct) {
+export default function Card({ id, name, price, stock, image }: IProduct) {
   const router = useRouter();
+  const [isAuth, setIsAuth] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    setIsAuth(!!token); // 🔹 Convierte el token en booleano
+  }, []);
 
   const handleAddToCart = () => {
     if (isAuth) {
-      console.log("Agregar al carrito"); // Luego se reemplaza con lógica real
+      console.log("Agregar al carrito"); // 🔹 Aquí irá la lógica real de agregar productos
     } else {
-      router.push("/login"); // Redirige automáticamente al login
+      router.push("/login"); // 🔹 Redirige automáticamente al login si el usuario no está autenticado
     }
   };
+
   return (
     <article className="border p-4 rounded shadow flex flex-col items-center bg-gradient-to-b from-oak/70 to-oak">
       <Link href={`/products/${id}`} passHref>
@@ -33,6 +32,7 @@ export default function Card({
           width={350}
           height={450}
           className="w-[250px] h-[350px] object-cover mb-2 cursor-pointer"
+          unoptimized
         />
       </Link>
       <h2 className="font-bold font-medieval text-3xl underline">{name}</h2>

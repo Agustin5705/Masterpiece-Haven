@@ -1,13 +1,25 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-
 import Link from "next/link";
-
-const isAuth = true;
+import { useState, useEffect } from "react";
 
 export default function Navbar() {
   const router = useRouter();
+  const [isAuth, setIsAuth] = useState(false);
+
+  // 🔹 Comprobar autenticación solo después de que el componente se monta
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    setIsAuth(!!token); // 🔹 Convierte a booleano
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    setIsAuth(false); // 🔹 Actualizar estado inmediatamente después de eliminar el token
+    router.push("/login");
+  };
+
   return (
     <nav className="relative w-full h-16 overflow-hidden border-b-2">
       <div
@@ -57,7 +69,7 @@ export default function Navbar() {
             </li>
             <li>
               <button
-                onClick={() => router.push("/logout")}
+                onClick={handleLogout}
                 className="text-snow font-medieval bg-oak p-1 rounded shadow animate-glowEffect"
               >
                 Log Out

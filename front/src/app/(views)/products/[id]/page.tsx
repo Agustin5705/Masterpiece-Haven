@@ -1,24 +1,75 @@
+"use client";
+
+import { useEffect, useState, use } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { prototypeProducts } from "../../../helpers/prototypeproducts";
+import { IProduct } from "../../../interfaces/product";
 
-interface Params {
-  params: Promise<{ id: string }>;
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+async function getProduct(id: string): Promise<IProduct | null> {
+  try {
+    if (!id) return null; // 🔹 Evitar llamadas con `undefined`
+    const res = await fetch(`${API_URL}/products/${id}`);
+    if (!res.ok) return null;
+    return res.json();
+  } catch (error) {
+    console.error("Error al obtener producto:", error);
+    return null;
+  }
 }
 
-export default async function ProductDetail({ params }: Params) {
-  const resolvedParams = await params;
-  const product = prototypeProducts.find(
-    (p) => p.id === Number(resolvedParams.id)
-  );
+export default function ProductDetail({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const router = useRouter();
+  const resolvedParams = use(params); // 🔹 Extraer correctamente `params`
+  const productId = resolvedParams.id; // 🔹 Acceder al ID sin errores
+
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [product, setProduct] = useState<IProduct | null>(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+
+    const fetchProduct = async () => {
+      if (!productId) {
+        setProduct(null); // 🔹 Evitar `notFound()` en `useEffect`
+        return;
+      }
+
+      const fetchedProduct = await getProduct(productId);
+      setProduct(fetchedProduct);
+      setIsCheckingAuth(false);
+    };
+
+    fetchProduct();
+  }, [router, productId]);
+
+  if (isCheckingAuth) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-gradient-to-b from-oak/70 to-oak">
+        <p className="text-snow font-medieval text-2xl text-center">
+          Loading...
+        </p>
+      </div>
+    );
+  }
 
   if (!product) {
-    notFound();
+    return notFound(); // 🔹 Ejecutamos `notFound()` solo en el renderizado, no en `useEffect`
   }
 
   return (
     <main className="p-8 flex justify-center">
-      <article className="border p-4 rounded shadow flex flex-col items-center w-[50vw] h-[45vw] bg-gradient-to-b from-oak/70 to-oak animate-fadeImage">
+      <article className="border p-4 rounded shadow flex flex-col items-center w-[50vw] min-h-[45vw] bg-gradient-to-b from-oak/70 to-oak animate-fadeImage">
         <Image
           src={product.image}
           alt={product.name}
