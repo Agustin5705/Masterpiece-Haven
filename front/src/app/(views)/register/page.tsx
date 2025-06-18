@@ -17,10 +17,10 @@ export default function Register() {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) {
-      router.push("/dashboard"); // 🔹 Si el usuario ya está logueado, lo enviamos al dashboard
+      router.push("/dashboard");
       return;
     }
-    setIsCheckingAuth(false); // 🔹 Permitir renderizado si no está autenticado
+    setIsCheckingAuth(false);
   }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {

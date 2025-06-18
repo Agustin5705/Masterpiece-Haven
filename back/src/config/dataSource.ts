@@ -5,6 +5,7 @@ import { Credential } from "../entities/Credential";
 import { Order } from "../entities/Order";
 import { Category } from "../entities/Category";
 import { Product } from "../entities/Product";
+import { Cart } from "../entities/Cart";
 
 export const AppDataSource = new DataSource({
   type: "postgres",
@@ -13,10 +14,10 @@ export const AppDataSource = new DataSource({
   username: DB_USER,
   password: DB_PASSWORD,
   database: DB_NAME,
-  synchronize: true,
-  dropSchema: true,
+  synchronize: false,
+  dropSchema: false,
   logging: false,
-  entities: [User, Credential, Order, Product, Category],
+  entities: [User, Credential, Order, Product, Category, Cart],
   subscribers: [],
   migrations: [],
 });

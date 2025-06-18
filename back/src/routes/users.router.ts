@@ -21,4 +21,18 @@ usersRouter.get("/orders", checkLogin, async (req: Request, res: Response) => {
   res.send(orders);
 });
 
+import { UserRepository } from "../repositories/user.repository"; // 🔹 Importar UserRepository
+
+usersRouter.get("/:id", checkLogin, async (req: Request, res: Response) => {
+  const { id } = req.params; // 🔹 Extraer `id` de la URL
+  const user = await UserRepository.findOne({
+    where: { id: Number(id) }, // 🔹 Buscar usuario por ID
+    relations: ["orders"], // 🔹 Opcional: incluir el historial de compras
+  });
+
+  if (!user) return res.status(404).send({ message: "User not found" });
+
+  res.send(user);
+});
+
 export default usersRouter;

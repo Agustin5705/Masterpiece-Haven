@@ -15,11 +15,58 @@ export default function Card({ id, name, price, stock, image }: IProduct) {
     setIsAuth(!!token); // 🔹 Convierte el token en booleano
   }, []);
 
-  const handleAddToCart = () => {
-    if (isAuth) {
-      console.log("Agregar al carrito"); // 🔹 Aquí irá la lógica real de agregar productos
-    } else {
-      router.push("/login"); // 🔹 Redirige automáticamente al login si el usuario no está autenticado
+  const handleAddToCart = async () => {
+    if (!isAuth) {
+      router.push("/login");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    const userId = Number(localStorage.getItem("userId"));
+    const productId = id;
+
+    if (!token || !userId || userId === 0) {
+      console.error("Error: User is not authenticated.");
+      return;
+    }
+
+    try {
+      console.log(
+        "Sending to cart API:",
+        JSON.stringify({ userId, productId })
+      );
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/cart/add`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: token,
+          },
+          body: JSON.stringify({ userId, productId }),
+        }
+      );
+
+      const responseText = await response.text();
+
+      if (
+        response.status === 400 &&
+        responseText.includes("Product already in cart")
+      ) {
+        console.warn("Product is already in the cart. Not adding again.");
+        return;
+      }
+
+      if (!response.ok)
+        throw new Error(`Failed to add product: ${responseText}`);
+
+      console.log(`Product ${id} added to cart successfully.`);
+
+      // 🔹 Forzar la actualización de la Navbar para reflejar el cambio
+      window.location.reload();
+    } catch (error) {
+      console.error("Error adding product to cart:", error);
     }
   };
 
@@ -32,6 +79,7 @@ export default function Card({ id, name, price, stock, image }: IProduct) {
           width={350}
           height={450}
           className="w-[250px] h-[350px] object-cover mb-2 cursor-pointer"
+          priority
           unoptimized
         />
       </Link>
@@ -40,9 +88,15 @@ export default function Card({ id, name, price, stock, image }: IProduct) {
       <p className="font-bold font-medieval">Stock: {stock}</p>
       <button
         onClick={handleAddToCart}
-        className="mt-4 bg-sky text-deepBlack font-medieval p-2 rounded-lg border-2 border-snow shadow-md transition-all duration-300 hover:bg-snow hover:text-oak active:scale-95 animate-glowEffect"
+        disabled={stock < 1} // 🔹 Deshabilitar si no hay stock
+        className={`mt-4 p-2 rounded-lg border-2 shadow-md transition-all duration-300 active:scale-95 
+    ${
+      stock < 1
+        ? "bg-gray-500 text-gray-300 cursor-not-allowed"
+        : "bg-sky text-deepBlack border-snow hover:bg-snow hover:text-oak"
+    }`}
       >
-        Add to Cart
+        {stock < 1 ? "Coming Soon" : "Add to Cart"}
       </button>
     </article>
   );

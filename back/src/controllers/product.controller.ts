@@ -15,7 +15,7 @@ export const getProducts = catchedController(
 export const getProductById = catchedController(
   async (req: Request, res: Response) => {
     const { id } = req.params;
-    const product = await getProductByIdService(Number(id)); // Convertimos el ID a número
+    const product = await getProductByIdService(Number(id));
 
     if (!product) return res.status(404).send("Producto no encontrado");
 

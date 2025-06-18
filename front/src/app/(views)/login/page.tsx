@@ -44,7 +44,16 @@ export default function Login() {
       }
 
       const data = await response.json();
-      localStorage.setItem("token", data.token);
+      console.log("Full response from backend:", data);
+      console.log("Received token from backend:", data.token);
+
+      localStorage.removeItem("token"); // 🔹 Elimina el token viejo
+      localStorage.setItem("token", data.token.trim()); // 🔹 Guarda el nuevo token correctamente
+      localStorage.removeItem("userId"); // 🔹 Elimina el userId viejo
+      localStorage.setItem("userId", data.user.id.toString()); // 🔹 Guarda el nuevo userId
+      console.log("Stored token after login:", localStorage.getItem("token"));
+
+      window.location.reload();
       router.push("/dashboard");
     } catch (error) {
       if (error instanceof Error) {

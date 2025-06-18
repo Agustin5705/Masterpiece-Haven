@@ -10,8 +10,6 @@ export default function Landing() {
         {[
           { href: "/", label: "Home" },
           { href: "/products", label: "Products" },
-          { href: "/dashboard", label: "Dashboard" },
-          { href: "/cart", label: "Cart" },
           { href: "/register", label: "Register" },
           { href: "/login", label: "Log In" },
         ].map((link) => (

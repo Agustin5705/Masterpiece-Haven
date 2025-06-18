@@ -1,6 +1,6 @@
 export default function Background() {
   return (
-    <div className="absolute w-full h-full bg-night overflow-hidden -z-10">
+    <div className="fixed w-screen h-screen bg-night overflow-hidden -z-10">
       {/* Capa de estrellas - Grupo 1 */}
       <div className="absolute w-full h-full animate-starsFadeA">
         <img

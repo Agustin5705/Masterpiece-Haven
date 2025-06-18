@@ -7,21 +7,51 @@ import { useState, useEffect } from "react";
 export default function Navbar() {
   const router = useRouter();
   const [isAuth, setIsAuth] = useState(false);
+  const [pendingOrders, setPendingOrders] = useState(0);
 
-  // 🔹 Comprobar autenticación solo después de que el componente se monta
   useEffect(() => {
     const token = localStorage.getItem("token");
-    setIsAuth(!!token); // 🔹 Convierte a booleano
+    setIsAuth(!!token);
+
+    const userId = Number(localStorage.getItem("userId"));
+
+    if (!token || !userId || userId === 0) return;
+
+    const fetchCart = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/cart/${userId}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: token,
+            },
+          }
+        );
+
+        if (!response.ok) throw new Error("Failed to fetch cart");
+
+        const cartData = await response.json();
+        setPendingOrders(cartData.length);
+      } catch (error) {
+        console.error("Error fetching cart:", error);
+        setPendingOrders(0);
+      }
+    };
+
+    fetchCart();
   }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
-    setIsAuth(false); // 🔹 Actualizar estado inmediatamente después de eliminar el token
+    localStorage.removeItem("userId");
+    setIsAuth(false);
     router.push("/login");
   };
 
   return (
-    <nav className="relative w-full h-16 overflow-hidden border-b-2">
+    <nav className="relative w-full h-20 overflow-hidden border-b-2">
       <div
         className="absolute w-[100%] h-[300%] bg-cover bg-center"
         style={{
@@ -34,7 +64,7 @@ export default function Navbar() {
         <li>
           <Link
             href="/"
-            className="text-snow font-medieval bg-oak p-1 rounded shadow animate-glowEffect"
+            className="text-snow font-medieval bg-oak px-4 py-2 rounded shadow animate-glowEffect flex items-center justify-center h-10"
           >
             Home
           </Link>
@@ -42,7 +72,7 @@ export default function Navbar() {
         <li>
           <Link
             href="/products"
-            className="text-snow font-medieval bg-oak p-1 rounded shadow animate-glowEffect"
+            className="text-snow font-medieval bg-oak px-4 py-2 rounded shadow animate-glowEffect flex items-center justify-center h-10"
           >
             Products
           </Link>
@@ -54,7 +84,7 @@ export default function Navbar() {
             <li>
               <Link
                 href="/dashboard"
-                className="text-snow font-medieval bg-oak p-1 rounded shadow animate-glowEffect"
+                className="text-snow font-medieval bg-oak px-4 py-2 rounded shadow animate-glowEffect flex items-center justify-center h-10"
               >
                 Dashboard
               </Link>
@@ -62,15 +92,20 @@ export default function Navbar() {
             <li>
               <Link
                 href="/cart"
-                className="text-snow font-medieval bg-oak p-1 rounded shadow animate-glowEffect"
+                className="text-snow font-medieval bg-oak px-4 py-2 rounded shadow animate-glowEffect flex items-center justify-center h-10 gap-2 "
               >
                 Cart
+                {pendingOrders > 0 && (
+                  <span className="bg-gradient-to-t from-sky/80 to-sky/30 text-snow px-2 py-1 rounded-xl text-sm font-extrabold">
+                    {pendingOrders}
+                  </span>
+                )}
               </Link>
             </li>
             <li>
               <button
                 onClick={handleLogout}
-                className="text-snow font-medieval bg-oak p-1 rounded shadow animate-glowEffect"
+                className="text-snow font-medieval bg-oak px-4 py-2 rounded shadow animate-glowEffect flex items-center justify-center h-10"
               >
                 Log Out
               </button>
@@ -84,7 +119,7 @@ export default function Navbar() {
             <li>
               <Link
                 href="/register"
-                className="text-snow font-medieval bg-oak p-1 rounded shadow animate-glowEffect"
+                className="text-snow font-medieval bg-oak px-4 py-2 rounded shadow animate-glowEffect flex items-center justify-center h-10"
               >
                 Register
               </Link>
@@ -92,7 +127,7 @@ export default function Navbar() {
             <li>
               <button
                 onClick={() => router.push("/login")}
-                className="text-snow font-medieval bg-oak p-1 rounded shadow animate-glowEffect"
+                className="text-snow font-medieval bg-oak px-4 py-2 rounded shadow animate-glowEffect flex items-center justify-center h-10"
               >
                 Log In
               </button>

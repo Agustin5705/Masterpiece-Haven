@@ -10,7 +10,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 async function getProduct(id: string): Promise<IProduct | null> {
   try {
-    if (!id) return null; // 🔹 Evitar llamadas con `undefined`
+    if (!id) return null;
     const res = await fetch(`${API_URL}/products/${id}`);
     if (!res.ok) return null;
     return res.json();
@@ -31,9 +31,12 @@ export default function ProductDetail({
 
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [product, setProduct] = useState<IProduct | null>(null);
+  const [isAuth, setIsAuth] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
+    setIsAuth(!!token); // 🔹 Convertir el token en booleano
+
     if (!token) {
       router.push("/login");
       return;
@@ -41,17 +44,75 @@ export default function ProductDetail({
 
     const fetchProduct = async () => {
       if (!productId) {
-        setProduct(null); // 🔹 Evitar `notFound()` en `useEffect`
+        setProduct(null);
+        setIsCheckingAuth(false);
         return;
       }
 
-      const fetchedProduct = await getProduct(productId);
-      setProduct(fetchedProduct);
-      setIsCheckingAuth(false);
+      try {
+        const fetchedProduct = await getProduct(productId);
+        setProduct(fetchedProduct);
+      } catch (error) {
+        console.error("Error fetching product:", error);
+      }
+
+      setIsCheckingAuth(false); // 🔹 Siempre marcar como completado
     };
 
     fetchProduct();
   }, [router, productId]);
+
+  const handleAddToCart = async () => {
+    if (!isAuth) {
+      router.push("/login");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    const userId = Number(localStorage.getItem("userId"));
+
+    if (!token || !userId || userId === 0) {
+      console.error("Error: User is not authenticated.");
+      return;
+    }
+
+    if (!product || product.stock < 1) {
+      console.error("Error: Product is out of stock.");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/cart/add`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: token,
+          },
+          body: JSON.stringify({ userId, productId: product.id }),
+        }
+      );
+
+      const responseText = await response.text(); // 🔹 Leer el mensaje del backend
+
+      if (
+        response.status === 400 &&
+        responseText.includes("Product already in cart")
+      ) {
+        console.warn("Product is already in the cart. Not adding again."); // 🔹 Mensaje claro en lugar de error
+        return;
+      }
+
+      if (!response.ok)
+        throw new Error(`Failed to add product: ${responseText}`);
+
+      console.log(`Product ${product.id} added to cart successfully.`);
+      window.location.reload();
+    } catch (error) {
+      console.error("Error adding product to cart:", error);
+    }
+  };
 
   if (isCheckingAuth) {
     return (
@@ -64,7 +125,7 @@ export default function ProductDetail({
   }
 
   if (!product) {
-    return notFound(); // 🔹 Ejecutamos `notFound()` solo en el renderizado, no en `useEffect`
+    return notFound();
   }
 
   return (
@@ -83,8 +144,17 @@ export default function ProductDetail({
         <p className="font-medieval font-bold">{product.description}</p>
         <p className="font-medieval font-bold">Price: ${product.price}</p>
         <p className="font-medieval font-bold">Stock: {product.stock}</p>
-        <button className="mt-4 bg-sky text-deepBlack font-medieval p-2 rounded-lg border-2 border-snow shadow-md transition-all duration-300 hover:bg-snow hover:text-oak active:scale-95 animate-glowEffect">
-          Add to Cart
+        <button
+          onClick={handleAddToCart}
+          disabled={product.stock < 1} // 🔹 Deshabilitar si no hay stock
+          className={`mt-4 p-2 rounded-lg border-2 shadow-md transition-all duration-300 active:scale-95 
+    ${
+      product.stock < 1
+        ? "bg-gray-500 text-gray-300 cursor-not-allowed"
+        : "bg-sky text-deepBlack border-snow hover:bg-snow hover:text-oak"
+    }`}
+        >
+          {product.stock < 1 ? "Coming Soon" : "Add to Cart"}
         </button>
       </article>
     </main>
