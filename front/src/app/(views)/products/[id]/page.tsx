@@ -26,21 +26,17 @@ export default function ProductDetail({
   params: Promise<{ id: string }>;
 }) {
   const router = useRouter();
-  const resolvedParams = use(params); // 🔹 Extraer correctamente `params`
-  const productId = resolvedParams.id; // 🔹 Acceder al ID sin errores
+  const resolvedParams = use(params);
+  const productId = resolvedParams.id;
 
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [product, setProduct] = useState<IProduct | null>(null);
   const [isAuth, setIsAuth] = useState(false);
+  const [confirmation, setConfirmation] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    setIsAuth(!!token); // 🔹 Convertir el token en booleano
-
-    if (!token) {
-      router.push("/login");
-      return;
-    }
+    setIsAuth(!!token);
 
     const fetchProduct = async () => {
       if (!productId) {
@@ -56,7 +52,7 @@ export default function ProductDetail({
         console.error("Error fetching product:", error);
       }
 
-      setIsCheckingAuth(false); // 🔹 Siempre marcar como completado
+      setIsCheckingAuth(false);
     };
 
     fetchProduct();
@@ -94,21 +90,24 @@ export default function ProductDetail({
         }
       );
 
-      const responseText = await response.text(); // 🔹 Leer el mensaje del backend
+      const responseText = await response.text();
 
       if (
         response.status === 400 &&
         responseText.includes("Product already in cart")
       ) {
-        console.warn("Product is already in the cart. Not adding again."); // 🔹 Mensaje claro en lugar de error
+        console.warn("Product is already in the cart. Not adding again.");
         return;
       }
 
       if (!response.ok)
         throw new Error(`Failed to add product: ${responseText}`);
 
-      console.log(`Product ${product.id} added to cart successfully.`);
-      window.location.reload();
+      setConfirmation(true);
+      setTimeout(() => {
+        setConfirmation(false);
+        window.location.reload();
+      }, 1500);
     } catch (error) {
       console.error("Error adding product to cart:", error);
     }
@@ -146,7 +145,7 @@ export default function ProductDetail({
         <p className="font-medieval font-bold">Stock: {product.stock}</p>
         <button
           onClick={handleAddToCart}
-          disabled={product.stock < 1} // 🔹 Deshabilitar si no hay stock
+          disabled={product.stock < 1}
           className={`mt-4 p-2 rounded-lg border-2 shadow-md transition-all duration-300 active:scale-95 
     ${
       product.stock < 1
@@ -156,6 +155,11 @@ export default function ProductDetail({
         >
           {product.stock < 1 ? "Coming Soon" : "Add to Cart"}
         </button>
+        {confirmation && (
+          <p className="mt-3 bg-emerald-700 text-white px-4 py-1 rounded shadow font-bold text-sm">
+            The item has been added to your cart.
+          </p>
+        )}
       </article>
     </main>
   );

@@ -4,19 +4,16 @@ import { useState, useEffect } from "react";
 import { IProduct } from "../../interfaces/product";
 import Card from "../../components/Card";
 
-const ITEMS_PER_PAGE = 3; // 🔹 Número de productos por página
+const ITEMS_PER_PAGE = 6;
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const categoryNames = [
-  "Smartphones", // categoryId: 1
-  "Laptops", // categoryId: 2
-  "Tablets", // categoryId: 3
-  "Headphones", // categoryId: 4
-  "Cameras", // categoryId: 5
-  "Printers", // categoryId: 6
-  "Monitors", // categoryId: 7
-  "Storage", // categoryId: 8
-  "Accessories", // categoryId: 9
+  "Frank Frazetta",
+  "Boris Vallejo",
+  "Julie Bell",
+  "Rebecca Guay",
+  "Donato Giancola",
+  "Ken Kelly",
 ];
 
 async function fetchProducts(): Promise<IProduct[]> {
@@ -29,7 +26,7 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<IProduct[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
-  const [categories, setCategories] = useState<number[]>([]); // 🔹 Extraer categorías desde los productos
+  const [categories, setCategories] = useState<number[]>([]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -37,7 +34,6 @@ export default function ProductsPage() {
         const productData = await fetchProducts();
         setProducts(productData);
 
-        // 🔹 Obtener categorías únicas desde los productos
         const uniqueCategories = Array.from(
           new Set(productData.map((product) => product.categoryId))
         );
@@ -50,12 +46,10 @@ export default function ProductsPage() {
     loadData();
   }, []);
 
-  // 🔹 Aplicar filtrado si hay una categoría seleccionada
   const filteredProducts = selectedCategory
     ? products.filter((product) => product.categoryId === selectedCategory)
     : products;
 
-  // 🔹 Calcular índices para la paginación
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const endIndex = startIndex + ITEMS_PER_PAGE;
   const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
@@ -66,7 +60,6 @@ export default function ProductsPage() {
         Explore Our Masterpieces
       </h1>
 
-      {/* 🔹 Menú de categorías basado en los productos */}
       <div className="flex justify-center mb-6 space-x-4">
         {categories.map((categoryId) => (
           <button
@@ -79,7 +72,6 @@ export default function ProductsPage() {
             }`}
           >
             {categoryNames[categoryId - 1]}{" "}
-            {/* 🔹 Aquí aplicamos el nombre real */}
           </button>
         ))}
         <button
@@ -90,14 +82,12 @@ export default function ProductsPage() {
         </button>
       </div>
 
-      {/* 🔹 Lista de productos paginados */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-8">
         {paginatedProducts.map((product: IProduct) => (
           <Card key={product.id} {...product} />
         ))}
       </div>
 
-      {/* 🔹 Botones de navegación */}
       <div className="flex justify-center mt-6 space-x-4">
         <button
           onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}

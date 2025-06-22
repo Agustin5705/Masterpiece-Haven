@@ -4,7 +4,6 @@ export default function Footer() {
   return (
     <footer className="bg-gradient-to-t from-deepBlack to-night/80 text-snow p-6 text-center mt-10 border-t-4 border-night/100 shadow-md">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-around items-center gap-x-4">
-        {/* 🔹 Logo y nombre */}
         <div className="flex flex-col items-center gap-3">
           <div className="flex items-center gap-3">
             <Image
@@ -22,7 +21,6 @@ export default function Footer() {
           </p>
         </div>
 
-        {/* 🔹 Enlaces */}
         <nav className="flex space-x-4 text-sm">
           <a href="/about" className="hover:underline">
             About Us
@@ -35,7 +33,6 @@ export default function Footer() {
           </a>
         </nav>
 
-        {/* 🔹 Redes sociales */}
         <div className="flex space-x-4">
           <a
             href="https://twitter.com"

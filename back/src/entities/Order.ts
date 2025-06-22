@@ -10,8 +10,6 @@ import {
 import { User } from "./User";
 import { Product } from "./Product";
 
-// status: pending, approved, rejected
-
 @Entity({ name: "orders" })
 export class Order {
   @PrimaryGeneratedColumn()

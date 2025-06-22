@@ -15,7 +15,7 @@ export default function Cart() {
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    const userId = Number(localStorage.getItem("userId")); // 🔹 Convertir `userId` a número
+    const userId = Number(localStorage.getItem("userId"));
 
     if (!token || !userId || userId === 0) {
       router.push("/login");
@@ -44,8 +44,7 @@ export default function Cart() {
           }
         );
 
-        const responseText = await response.text(); // 🔹 Obtener el contenido en texto para evitar doble lectura de `.json()`
-        console.log("Cart API response:", responseText); // 🔹 Verificar qué devuelve el backend
+        const responseText = await response.text();
 
         if (response.status === 404) {
           setCart([]);
@@ -54,14 +53,10 @@ export default function Cart() {
         }
 
         if (!response.ok) {
-          console.error(
-            `Error fetching cart: ${response.status} - ${responseText}`
-          );
           throw new Error("Failed to fetch cart items.");
         }
 
-        const cartData = JSON.parse(responseText); // 🔹 Convertir el texto en JSON
-        console.log("Cart data received from API:", cartData);
+        const cartData = JSON.parse(responseText);
 
         setCart(cartData);
 
@@ -79,8 +74,6 @@ export default function Cart() {
   }, [router, cart.length]);
 
   useEffect(() => {
-    console.log("Cart state before total calculation:", cart); // 🔹 Verificar datos actuales
-
     const total = cart.reduce(
       (sum: number, cartItem: ICartItem) =>
         sum + Number(cartItem.product.price),
@@ -92,7 +85,7 @@ export default function Cart() {
     } else {
       console.error("Total price calculation resulted in NaN.");
     }
-  }, [cart]); // 🔹 Se ejecuta cada vez que `cart` cambia
+  }, [cart]);
 
   const handlePurchase = async () => {
     const token = localStorage.getItem("token");
@@ -119,16 +112,13 @@ export default function Cart() {
         }
       );
 
-      console.log("🚀 Purchase request status:", response.status);
       const responseText = await response.text();
-      console.log("📝 Purchase API response:", responseText);
 
       if (response.status === 200) {
-        setCart([]); // 🔹 Vaciar el carrito
+        setCart([]);
         setTotalPrice(0);
-        console.log("✅ Cart emptied after successful purchase.");
 
-        router.refresh(); // 🔹 Recargar la página para actualizar el historial de compras
+        router.refresh();
       } else {
         console.error(`❌ Unexpected response: ${responseText}`);
       }
@@ -156,17 +146,14 @@ export default function Cart() {
             "Content-Type": "application/json",
             Authorization: token,
           },
-          body: JSON.stringify({ userId }), // 🔹 Enviar `userId` en el cuerpo
+          body: JSON.stringify({ userId }),
         }
       );
 
       if (!response.ok) throw new Error("Failed to remove product from cart.");
 
-      // 🔹 Actualizar el estado eliminando el producto localmente
       setCart(cart.filter((product) => product.id !== productId));
 
-      // 🔹 Recalcular el precio total
-      console.log("Cart state before total calculation:", cart);
       const total = cart.reduce(
         (sum: number, cartItem: ICartItem) =>
           sum + Number(cartItem.product.price),
@@ -175,7 +162,6 @@ export default function Cart() {
 
       setTotalPrice(total);
 
-      console.log(`Product ${productId} removed from cart.`);
       window.location.reload();
     } catch (error) {
       console.error("Error removing product from cart:", error);
@@ -210,12 +196,10 @@ export default function Cart() {
             ))}
           </ul>
 
-          {/* 🔹 Mostrar total de la compra */}
           <p className="text-2xl font-bold text-snow mt-6">
             Total: ${totalPrice}
           </p>
 
-          {/* 🔹 Botón para completar compra */}
           <button
             onClick={handlePurchase}
             className="mt-4 bg-sky text-deepBlack font-medieval p-2 rounded-lg border-2 border-snow shadow-md transition-all duration-300 hover:bg-snow hover:text-oak active:scale-95"

@@ -9,10 +9,11 @@ import { IProduct } from "../interfaces/product";
 export default function Card({ id, name, price, stock, image }: IProduct) {
   const router = useRouter();
   const [isAuth, setIsAuth] = useState(false);
+  const [feedback, setFeedback] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    setIsAuth(!!token); // 🔹 Convierte el token en booleano
+    setIsAuth(!!token);
   }, []);
 
   const handleAddToCart = async () => {
@@ -61,10 +62,11 @@ export default function Card({ id, name, price, stock, image }: IProduct) {
       if (!response.ok)
         throw new Error(`Failed to add product: ${responseText}`);
 
-      console.log(`Product ${id} added to cart successfully.`);
-
-      // 🔹 Forzar la actualización de la Navbar para reflejar el cambio
-      window.location.reload();
+      setFeedback(true);
+      setTimeout(() => {
+        setFeedback(false);
+        window.location.reload();
+      }, 1500);
     } catch (error) {
       console.error("Error adding product to cart:", error);
     }
@@ -88,7 +90,7 @@ export default function Card({ id, name, price, stock, image }: IProduct) {
       <p className="font-bold font-medieval">Stock: {stock}</p>
       <button
         onClick={handleAddToCart}
-        disabled={stock < 1} // 🔹 Deshabilitar si no hay stock
+        disabled={stock < 1}
         className={`mt-4 p-2 rounded-lg border-2 shadow-md transition-all duration-300 active:scale-95 
     ${
       stock < 1
@@ -98,6 +100,11 @@ export default function Card({ id, name, price, stock, image }: IProduct) {
       >
         {stock < 1 ? "Coming Soon" : "Add to Cart"}
       </button>
+      {feedback && (
+        <p className="mt-3 bg-emerald-700 text-white px-4 py-1 rounded shadow font-bold text-sm">
+          Item added to cart.
+        </p>
+      )}
     </article>
   );
 }

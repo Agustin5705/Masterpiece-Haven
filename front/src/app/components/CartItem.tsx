@@ -2,7 +2,6 @@ import Image from "next/image";
 import { IProduct } from "../interfaces/product";
 
 export default function CartItem({
-  id,
   name,
   price,
   image,
@@ -22,7 +21,7 @@ export default function CartItem({
         <p className="font-bold font-medieval">Orders: 1</p>
         <p className="font-bold font-medieval">Price: ${price}</p>
         <button
-          onClick={onRemove} // 🔹 Vincular la acción de eliminar
+          onClick={onRemove}
           className="mt-2 bg-red-500 text-snow font-medieval p-1 rounded-lg border-2 border-snow shadow-md transition-all duration-300 hover:bg-red-700 active:scale-95"
         >
           Remove from Cart

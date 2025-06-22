@@ -16,7 +16,7 @@ export const addToCart = async (req: Request, res: Response) => {
 };
 
 export const getCart = async (req: Request, res: Response) => {
-  const userId = Number(req.params.userId); // 🔹 Tomar `userId` desde `params`
+  const userId = Number(req.params.userId);
   if (!userId) return res.status(400).send("Missing userId");
 
   const cartItems = await getCartService(userId);
@@ -34,7 +34,7 @@ export const removeFromCart = async (req: Request, res: Response) => {
 export const checkoutCart = async (req: Request, res: Response) => {
   try {
     const orderData = await checkoutCartService(req.body.userId);
-    res.json(orderData); // 🔹 Devuelve la estructura esperada por `createOrderService`
+    res.json(orderData);
   } catch (error) {
     res.status(400).send((error as Error).message);
   }

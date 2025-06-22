@@ -11,12 +11,11 @@ export const addToCartService = async ({ userId, productId }: CartDto) => {
 
   if (!user || !product) throw new Error("Invalid user or product");
 
-  // 🔹 Verificar si el producto ya está en el carrito
   const existingItem = await CartRepository.findOne({
     where: { user: { id: userId }, product: { id: productId } },
   });
 
-  if (existingItem) throw new Error("Product already in cart"); // 🔹 Evita duplicados
+  if (existingItem) throw new Error("Product already in cart");
 
   const cartItem = CartRepository.create({ user, product });
   await CartRepository.save(cartItem);
@@ -26,7 +25,7 @@ export const addToCartService = async ({ userId, productId }: CartDto) => {
 export const getCartService = async (userId: number) => {
   return await CartRepository.find({
     where: { user: { id: userId } },
-    relations: ["product"], // 🔹 Incluye los datos completos de los productos
+    relations: ["product"],
   });
 };
 
@@ -48,7 +47,6 @@ export const checkoutCartService = async (userId: number) => {
 
   const orderProducts = cartItems.map((item) => item.product);
 
-  // 🔹 Crear nueva orden con estado inicial `pending`
   const newOrder = OrderRepository.create({
     user: { id: userId },
     products: orderProducts,
@@ -66,9 +64,8 @@ export const checkoutCartService = async (userId: number) => {
 
   console.log("Cart deletion result:", deleteResult);
 
-  // 🔹 Actualizar el estado a `completed` después de procesar el pedido
   newOrder.status = "completed";
-  await OrderRepository.save(newOrder); // 🔹 Guardar el cambio de estado
+  await OrderRepository.save(newOrder);
 
   return newOrder;
 };

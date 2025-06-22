@@ -12,6 +12,10 @@ export default function Register() {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [confirmation, setConfirmation] = useState(false);
+  const phoneRegex = /^[0-9]{9,}$/;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
   const router = useRouter();
 
   useEffect(() => {
@@ -28,11 +32,21 @@ export default function Register() {
     setError("");
 
     if (!name || !email || !password || !address || !phone) {
-      setError("Todos los campos son obligatorios.");
+      setError(
+        "All fields must be filled out before registration can be completed."
+      );
       return;
     }
     if (password.length < 6) {
-      setError("La contraseña debe tener al menos 6 caracteres.");
+      setError("The password must be at least six characters long.");
+      return;
+    }
+    if (!phoneRegex.test(phone)) {
+      setError("Phone must contain 9 digits and only numbers.");
+      return;
+    }
+    if (!emailRegex.test(email)) {
+      setError("Please enter a valid email address.");
       return;
     }
 
@@ -47,21 +61,25 @@ export default function Register() {
       );
 
       if (!response.ok) {
-        throw new Error("Error en el registro. Intenta nuevamente.");
+        throw new Error(
+          "An error ocurred during the register of the user, please try again."
+        );
       }
 
       const data = await response.json();
-      console.log("Registro exitoso:", data);
+      console.log("Register successful:", data);
       setName("");
       setEmail("");
       setPassword("");
       setAddress("");
       setPhone("");
+      setConfirmation(true);
+      setTimeout(() => setConfirmation(false), 3000);
     } catch (error) {
       if (error instanceof Error) {
         setError(error.message);
       } else {
-        setError("Ocurrió un error desconocido.");
+        setError("An unknown error occured.");
       }
     }
   };
@@ -79,9 +97,16 @@ export default function Register() {
   return (
     <main className="p-8 flex flex-col items-center">
       <h1 className="text-4xl font-bold font-medieval text-snow mb-6">
-        Registration
+        📜 Registration 📜
       </h1>
       {error && <p className="text-red-500">{error}</p>}
+      {confirmation && (
+        <p className="text-green-400 font-semibold text-lg mb-4">
+          Welcome to the realm of fantasy, traveler! Your account has been
+          created.
+        </p>
+      )}
+
       <form
         onSubmit={handleSubmit}
         className="bg-night p-6 rounded-lg shadow-lg w-[400px] flex flex-col gap-4"

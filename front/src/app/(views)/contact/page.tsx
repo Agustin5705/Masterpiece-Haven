@@ -15,7 +15,6 @@ export default function ContactUs() {
     setEmail("");
     setMessage("");
 
-    // 🔹 Ocultar mensaje después de 3 segundos
     setTimeout(() => setConfirmation(false), 3000);
   };
   return (
@@ -57,7 +56,6 @@ export default function ContactUs() {
           </button>
         </form>
 
-        {/* 🔹 Mensaje de confirmación */}
         {confirmation && (
           <p className="mt-4 text-green-400 text-lg">
             ✅ Your message has been sent successfully!

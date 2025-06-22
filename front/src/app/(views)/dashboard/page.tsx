@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { IOrder } from "../../interfaces/order"; // 🔹 Importar `IOrder`
+import { IOrder } from "../../interfaces/order";
 import { IUser } from "../../interfaces/user";
 
 interface IOrderExtended extends IOrder {
@@ -13,13 +13,11 @@ interface IOrderExtended extends IOrder {
 export default function Dashboard() {
   const router = useRouter();
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  const [orders, setOrders] = useState<IOrderExtended[]>([]); // 🔹 Historial de compras
+  const [orders, setOrders] = useState<IOrderExtended[]>([]);
   const [user, setUser] = useState<IUser | null>(null);
-  const [totalSpent, setTotalSpent] = useState(0); // 🔹 Definir el estado
+  const [totalSpent, setTotalSpent] = useState(0);
 
   useEffect(() => {
-    console.log("Orders state before total calculation:", orders);
-
     const total = orders.reduce(
       (sum: number, order) => sum + Number(order.total || 0),
       0
@@ -43,10 +41,7 @@ export default function Dashboard() {
     const fetchUserData = async () => {
       try {
         const token = localStorage.getItem("token");
-        const userId = Number(localStorage.getItem("userId")); // 🔹 Asegurar que es numérico
-
-        console.log("User ID before request:", userId); // 🔹 Verificar el valor en consola
-        console.log("Token before request:", token);
+        const userId = Number(localStorage.getItem("userId"));
 
         if (!token || !userId || userId === 0) {
           console.error("Error: Missing authentication details.");
@@ -75,9 +70,6 @@ export default function Dashboard() {
         }
 
         const userData = await response.json();
-        console.log("Fetched user data:", userData); // 🔹 Verificar qué llega del backend
-        console.log("Response status:", response.status);
-        console.log("Full response data:", userData); // ✔ Ya tenemos la respuesta guardada
 
         setUser(userData || null);
       } catch (error) {
@@ -103,20 +95,13 @@ export default function Dashboard() {
           }
         );
 
-        console.log(
-          "🚀 Fetching order history, response status:",
-          response.status
-        );
         const data = await response.json();
-        console.log("📝 Full order response data:", data);
 
         if (!response.ok) {
-          console.warn(`⚠️ Order history returned status ${response.status}`);
           setOrders([]);
           return;
         }
 
-        // 🔹 Calcular el `total` de cada orden antes de pasarla a `setOrders`
         const processedOrders = data.map((order: IOrder) => ({
           ...order,
           total: order.products.reduce(
@@ -137,7 +122,7 @@ export default function Dashboard() {
   }, [router]);
 
   const groupedOrders = orders.reduce((acc, order) => {
-    const date = new Date(order.date).toISOString().split("T")[0]; // 🔹 Extraer solo la fecha
+    const date = new Date(order.date).toISOString().split("T")[0];
 
     if (!acc[date]) {
       acc[date] = [];
@@ -159,7 +144,6 @@ export default function Dashboard() {
 
   return (
     <main className="p-8 flex flex-col items-center text-snow">
-      {/* Sección de Información del Usuario */}
       {user && (
         <section className="bg-oak/90 p-6 rounded-lg shadow-md w-[400px] mb-6">
           <h2 className="text-2xl font-bold font-medieval">User Info</h2>
@@ -178,13 +162,12 @@ export default function Dashboard() {
         </section>
       )}
 
-      <section className="bg-oak/90 p-6 rounded-lg shadow-md">
+      <section className="bg-oak/90 p-6 rounded-lg shadow-md mb-3">
         <h2 className="text-2xl font-bold">Total Spent</h2>
         <p className="text-xl font-semibold">${totalSpent.toFixed(2)}</p>
       </section>
 
-      {/* Sección de Pedidos */}
-      <section className="bg-oak/90 p-6 rounded-lg shadow-md">
+      <section className="bg-oak/90 p-6 rounded-lg shadow-md font-medieval">
         <h2 className="text-2xl font-bold">Order History</h2>
         {Object.entries(groupedOrders).map(([date, orders]) => (
           <div key={date} className="mt-4">

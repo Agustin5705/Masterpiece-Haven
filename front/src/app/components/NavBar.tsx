@@ -78,7 +78,6 @@ export default function Navbar() {
           </Link>
         </li>
 
-        {/* Solo usuarios autenticados ven estos enlaces */}
         {isAuth && (
           <>
             <li>
@@ -113,7 +112,6 @@ export default function Navbar() {
           </>
         )}
 
-        {/* Solo usuarios NO autenticados ven estos enlaces */}
         {!isAuth && (
           <>
             <li>
