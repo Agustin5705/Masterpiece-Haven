@@ -1,178 +1,17 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import CartItem from "../../components/CartItem";
+import { useCartManager } from "./serverComponent";
+import CartItem from "@/app/components/CartItem";
 import Link from "next/link";
-import { IProduct } from "../../interfaces/product";
-import { ICartItem } from "@/app/interfaces/cartitem";
 
 export default function Cart() {
-  const router = useRouter();
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  const [cart, setCart] = useState<ICartItem[]>([]);
-  const [totalPrice, setTotalPrice] = useState(0);
-
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    const userId = Number(localStorage.getItem("userId"));
-
-    if (!token || !userId || userId === 0) {
-      router.push("/login");
-      return;
-    }
-    setIsCheckingAuth(false);
-
-    const fetchCart = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const userId = Number(localStorage.getItem("userId"));
-
-        if (!token || !userId || userId === 0) {
-          router.push("/login");
-          return;
-        }
-
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/cart/${userId}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: token,
-            },
-          }
-        );
-
-        const responseText = await response.text();
-
-        if (response.status === 404) {
-          setCart([]);
-          setTotalPrice(0);
-          return;
-        }
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch cart items.");
-        }
-
-        const cartData = JSON.parse(responseText);
-
-        setCart(cartData);
-
-        const total = cartData.reduce(
-          (sum: number, product: IProduct) => sum + product.price,
-          0
-        );
-        setTotalPrice(total);
-      } catch (error) {
-        console.error("Error fetching cart:", error);
-      }
-    };
-
-    fetchCart();
-  }, [router, cart.length]);
-
-  useEffect(() => {
-    const total = cart.reduce(
-      (sum: number, cartItem: ICartItem) =>
-        sum + Number(cartItem.product.price),
-      0
-    );
-
-    if (!isNaN(total)) {
-      setTotalPrice(total);
-    } else {
-      console.error("Total price calculation resulted in NaN.");
-    }
-  }, [cart]);
-
-  const handlePurchase = async () => {
-    const token = localStorage.getItem("token");
-    const userId = Number(localStorage.getItem("userId"));
-
-    if (!token || !userId || userId === 0) {
-      console.error("Error: User is not authenticated.");
-      return;
-    }
-
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/cart/checkout`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: token,
-          },
-          body: JSON.stringify({
-            userId,
-            products: cart.map((cartItem) => cartItem.product.id),
-          }),
-        }
-      );
-
-      const responseText = await response.text();
-
-      if (response.status === 200) {
-        setCart([]);
-        setTotalPrice(0);
-
-        router.refresh();
-      } else {
-        console.error(`❌ Unexpected response: ${responseText}`);
-      }
-      window.location.reload();
-    } catch (error) {
-      console.error("❌ Purchase error:", error);
-    }
-  };
-
-  const handleRemoveFromCart = async (productId: number) => {
-    const token = localStorage.getItem("token");
-    const userId = Number(localStorage.getItem("userId"));
-
-    if (!token || !userId || userId === 0) {
-      console.error("Error: User is not authenticated.");
-      return;
-    }
-
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/cart/remove/${productId}`,
-        {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: token,
-          },
-          body: JSON.stringify({ userId }),
-        }
-      );
-
-      if (!response.ok) throw new Error("Failed to remove product from cart.");
-
-      setCart(cart.filter((product) => product.id !== productId));
-
-      const total = cart.reduce(
-        (sum: number, cartItem: ICartItem) =>
-          sum + Number(cartItem.product.price),
-        0
-      );
-
-      setTotalPrice(total);
-
-      window.location.reload();
-    } catch (error) {
-      console.error("Error removing product from cart:", error);
-    }
-  };
+  const { cart, totalPrice, isCheckingAuth, handlePurchase, handleRemove } =
+    useCartManager();
 
   if (isCheckingAuth) {
     return (
-      <div className="h-screen w-screen flex items-center justify-center bg-gradient-to-b from-oak/70 to-oak">
-        <p className="text-snow font-medieval text-2xl text-center">
-          Your cart is loading, please wait...
+      <div className="h-screen flex items-center justify-center bg-gradient-to-b from-oak/70 to-oak">
+        <p className="text-snow font-medieval text-2xl">
+          Your cart is loading...
         </p>
       </div>
     );
@@ -187,36 +26,34 @@ export default function Cart() {
       {cart.length > 0 ? (
         <>
           <ul className="space-y-4">
-            {cart.map((cartItem) => (
+            {cart.map((item) => (
               <CartItem
-                key={cartItem.product.id}
-                {...cartItem.product}
-                onRemove={() => handleRemoveFromCart(cartItem.product.id)}
+                key={item.product.id}
+                {...item.product}
+                onRemove={() => handleRemove(item.product.id)}
               />
             ))}
           </ul>
 
-          <p className="text-2xl font-bold text-snow mt-6">
+          <p className="text-2xl text-snow font-bold mt-6">
             Total: ${totalPrice}
           </p>
 
           <button
             onClick={handlePurchase}
-            className="mt-4 bg-sky text-deepBlack font-medieval p-2 rounded-lg border-2 border-snow shadow-md transition-all duration-300 hover:bg-snow hover:text-oak active:scale-95"
+            className="mt-4 bg-sky text-deepBlack font-medieval p-2 rounded-lg border-2 border-snow shadow-md hover:bg-snow hover:text-oak active:scale-95"
           >
             Complete Purchase
           </button>
         </>
       ) : (
-        <div className="flex flex-col items-center text-center">
-          <p className="text-xl text-snow font-medieval">
-            There are no pending orders.
-          </p>
+        <div>
+          <p className="text-xl font-medieval text-snow">No items in cart.</p>
           <Link
             href="/products"
-            className="bg-oak text-snow font-bold py-2 px-4 rounded-lg mt-4 transition-transform duration-300 active:scale-95"
+            className="bg-oak text-snow font-bold py-2 px-4 rounded-lg mt-4 hover:scale-105 transition-transform"
           >
-            Find your next masterpiece here
+            Browse Products
           </Link>
         </div>
       )}
