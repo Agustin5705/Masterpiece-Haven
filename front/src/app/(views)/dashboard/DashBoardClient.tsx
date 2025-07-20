@@ -59,7 +59,9 @@ export default function DashboardClient() {
                           alt={product.name}
                           width={64}
                           height={64}
-                          className="rounded object-contain"
+                          className="rounded w-[100px] h-[150px] object-cover m-1"
+                          priority
+                          unoptimized
                         />
                         <span>
                           - {product.name} (${product.price})
